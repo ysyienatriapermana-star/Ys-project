@@ -2,7 +2,7 @@
 // DATA AWAL GAME
 // =====================================
 
-let saldo = 1500000;
+let saldo = 100000;
 let harga = 10000;
 let diamond = 100;
 let jumlahKlik = 0;
@@ -504,9 +504,6 @@ function transaksi() {
     if (saldo >= 1000000) harga = 100000;
     else if (saldo >= 100000) harga = 10000;
     else if (saldo >= 10000) harga = 1000;
-    else if (saldo >= 1000) harga = 100;
-    else if (saldo >= 100) harga = 10;
-    else if (saldo >= 10) harga = 1;
     else harga = saldo;
 }
 
@@ -897,7 +894,7 @@ function resetGame() {
         return;
     }
 
-    saldo = 1500000;
+    saldo = 100000;
     harga = 10000;
     diamond = 100;
     jumlahKlik = 0;
