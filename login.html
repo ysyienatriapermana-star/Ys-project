@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login - Game Klik Tompel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#17152d,#30204b);font-family:Arial,sans-serif;color:#242238}
+.panel{width:min(100%,430px);background:#fff;border-radius:20px;padding:25px;box-shadow:0 18px 55px #0005}
+h1{text-align:center;margin:0 0 7px;color:#633b83}p.sub{text-align:center;color:#777;margin:0 0 22px;font-size:14px}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+button{border:0;border-radius:10px;padding:12px 15px;font-weight:bold;cursor:pointer;background:#7846a0;color:white}
+.actions{display:flex;gap:9px;margin-top:15px}.actions button{flex:1}.secondary{background:#eee;color:#493957}.hidden{display:none!important}
+#msg{min-height:20px;color:#b33;font-size:13px;margin-top:10px}.slots{display:grid;gap:10px;margin:15px 0}.slot{display:flex;align-items:center;justify-content:space-between;border:1px solid #e5dced;border-radius:12px;padding:12px;background:#faf7fc}.slot small{display:block;color:#888;margin-top:4px}.slot button{padding:9px 12px}.note{font-size:11px;color:#777;line-height:1.5;margin-top:18px}
+</style>
+</head>
+<body>
+ <div class="tonton" aria-label="Iklan">
+        <script>
+  atOptions = {
+    'key' : '6bc0e334c200c8f551d4e69f086b9ec7',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://brijmohan.org/22/6bc0e334c200c8f551d4e69f086b9ec7"></script>
+    </div> 
+<main class="panel">
+<h1>Game Klik Tompel</h1><p class="sub">Login dan pilih slot permainan</p>
+<section id="auth">
+<label>Username</label><input id="username" autocomplete="username" maxlength="24" placeholder="Buat nama pengguna">
+<label>PIN (minimal 4 angka)</label><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" placeholder="Masukkan PIN">
+<div class="actions"><button onclick="login()">Login</button><button class="secondary" onclick="daftar()">Daftar</button></div>
+</section>
+<section id="slotArea" class="hidden">
+<p id="welcome"></p><b>Pilih slot data</b><div id="slots" class="slots"></div>
+<div class="actions"><button class="secondary" onclick="logout()">Keluar akun</button><button class="secondary" onclick="exportJSON()">Backup JSON</button></div>
+<label>Impor backup JSON</label><input id="jsonFile" type="file" accept=".json,application/json" onchange="importJSON(event)">
+</section>
+<div id="msg"></div>
+<p class="note">Data disimpan di browser/perangkat ini. Login lokal bukan akun online: PIN tidak dapat memulihkan data jika cache browser dihapus. Simpan backup JSON secara berkala.</p>
+</main>
+<script>
+const USERS_KEY="gameKlikTompelUsers",SESSION_KEY="gameKlikTompelSession";
+const $=id=>document.getElementById(id);
+function users(){try{return JSON.parse(localStorage.getItem(USERS_KEY)||"{}")}catch{return {}}}
+function message(t){$("msg").textContent=t}
+function valid(){let u=$("username").value.trim(),p=$("pin").value.trim();if(!/^[a-zA-Z0-9_-]{3,24}$/.test(u))throw Error("Username 3–24 karakter: huruf, angka, _ atau -.");if(!/^\d{4,12}$/.test(p))throw Error("PIN harus 4–12 angka.");return [u,p]}
+function daftar(){try{let [u,p]=valid(),db=users(),id=u.toLowerCase();if(db[id])throw Error("Username sudah digunakan.");db[id]={username:u,pin:p,createdAt:new Date().toISOString()};localStorage.setItem(USERS_KEY,JSON.stringify(db));buatSlot(id);message("Akun berhasil dibuat. Silakan login.")}catch(e){message(e.message)}}
+function login(){try{let [u,p]=valid(),id=u.toLowerCase(),db=users();if(!db[id]||db[id].pin!==p)throw Error("Username atau PIN salah.");localStorage.setItem(SESSION_KEY,JSON.stringify({username:id,slot:0}));tampilkanSlot(id)}catch(e){message(e.message)}}
+function buatSlot(id){
+ const lama=localStorage.getItem("gameKlikTompel");
+ for(let i=0;i<3;i++){
+  const k=`gameKlikTompel:${id}:slot${i+1}`;
+  if(!localStorage.getItem(k)){
+   if(i===0 && lama){
+    try{JSON.parse(lama);localStorage.setItem(k,lama);continue}catch{}
+   }
+   localStorage.setItem(k,JSON.stringify({saldo:1500000,diamond:100,jumlahKlik:0,poinSpin:0,karakterTerpilih:"",tutorialSelesai:false,daftarQuest:[],tanggalQuestTerakhir:"",checkInTerakhir:"",hariCheckIn:0}));
+  }
+ }
+}
+function tampilkanSlot(id){buatSlot(id);$("auth").classList.add("hidden");$("slotArea").classList.remove("hidden");$("welcome").textContent="Login sebagai: "+users()[id].username;$("slots").innerHTML="";for(let i=1;i<=3;i++){let d={};try{d=JSON.parse(localStorage.getItem(`gameKlikTompel:${id}:slot${i}`)||"{}")}catch{}let el=document.createElement("div");el.className="slot";let info=document.createElement("span");info.innerHTML=`<b>Slot ${i}</b><small>Saldo: Rp ${(Number(d.saldo)||0).toLocaleString("id-ID")} · DM: ${Number(d.diamond)||0}</small>`;let b=document.createElement("button");b.textContent="Mainkan";b.onclick=()=>{localStorage.setItem(SESSION_KEY,JSON.stringify({username:id,slot:i-1}));location.href="index.html"};el.append(info,b);$("slots").append(el)}}
+function logout(){localStorage.removeItem(SESSION_KEY);$("slotArea").classList.add("hidden");$("auth").classList.remove("hidden");message("Anda sudah keluar.")}
+function exportJSON(){let s=JSON.parse(localStorage.getItem(SESSION_KEY)||"{}"),id=s.username;if(!id)return;let obj={format:"GameKlikTompelBackup",version:1,username:id,slots:[1,2,3].map(i=>{let raw=localStorage.getItem(`gameKlikTompel:${id}:slot${i}`);return raw?JSON.parse(raw):{}})};let a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"}));a.href=url;a.download=`backup-${id}.json`;a.click();URL.revokeObjectURL(url)}
+function importJSON(e){let f=e.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{try{let obj=JSON.parse(reader.result),s=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");if(!s||!s.username)throw Error("Silakan login terlebih dahulu.");if(obj.format!=="GameKlikTompelBackup"||!Array.isArray(obj.slots)||obj.slots.length!==3)throw Error("Format backup tidak valid.");if(!obj.slots.every(v=>v&&typeof v==="object"&&!Array.isArray(v)))throw Error("Isi backup tidak valid.");obj.slots.forEach((v,i)=>localStorage.setItem(`gameKlikTompel:${s.username}:slot${i+1}`,JSON.stringify(v)));message("Backup berhasil diimpor ke 3 slot akun ini. Muat ulang game untuk melihat perubahan.")}catch(err){message(err.message)}};reader.readAsText(f)}
+let session=null;try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch{}if(session&&session.username&&/^[a-z0-9_-]{3,24}$/.test(session.username))tampilkanSlot(session.username);else localStorage.removeItem(SESSION_KEY);
+</script>
+</body></html>
