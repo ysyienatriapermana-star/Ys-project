@@ -10,7 +10,7 @@ let poinSpin = 0;
 let karakterTerpilih = "";
 let tutorialSelesai = false;
 
-const biayaSpin = 10;
+const biayaSpin = 100;
 const LINK_YOUTUBE = "https://asiaso.org/4/a693dc87f2e99abb5a54850a99364eb0";
 
 let sedangSpin = false;
