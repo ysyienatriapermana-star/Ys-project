@@ -50,6 +50,10 @@ function message(text) {
     $("msg").textContent = text;
 }
 
+function secureConnection() {
+    return window.isSecureContext || location.hostname === "localhost";
+}
+
 function usernameEmail(username) {
     return `${username.toLowerCase()}@login.kliktompelgames.site`;
 }
@@ -143,6 +147,11 @@ function displayError(error) {
 }
 
 async function tampilkanSlot(user) {
+    if (!secureConnection()) {
+        message("Login hanya tersedia melalui HTTPS. Aktifkan HTTPS untuk domain situs terlebih dahulu.");
+        return;
+    }
+
     const slots = await readSlots(user);
     $("auth").classList.add("hidden");
     $("slotArea").classList.remove("hidden");
@@ -170,6 +179,8 @@ async function tampilkanSlot(user) {
 }
 
 async function mulaiPermainan(user, slot, data) {
+    if (!secureConnection()) return;
+
     const username = (user.displayName || "").toLowerCase();
     localStorage.setItem(
         `gameKlikTompel:${username}:slot${slot}`,
@@ -184,6 +195,9 @@ async function mulaiPermainan(user, slot, data) {
 
 async function daftar() {
     try {
+        if (!secureConnection()) {
+            throw new Error("Login hanya tersedia melalui HTTPS. Aktifkan HTTPS untuk domain situs terlebih dahulu.");
+        }
         const { username, pin } = validateCredentials();
         const legacy = legacyUsers()[username.toLowerCase()];
         if (legacy) {
@@ -231,6 +245,9 @@ async function migrateLegacyAccount(username, oldPin, newPin) {
 
 async function login() {
     try {
+        if (!secureConnection()) {
+            throw new Error("Login hanya tersedia melalui HTTPS. Aktifkan HTTPS untuk domain situs terlebih dahulu.");
+        }
         const { username, pin } = validateCredentials(4);
         await authReady;
         let user;
@@ -265,6 +282,9 @@ async function logout() {
 
 async function exportJSON() {
     try {
+        if (!secureConnection()) {
+            throw new Error("Backup akun hanya tersedia melalui HTTPS.");
+        }
         const user = await authReady;
         if (!user) throw new Error("Silakan login terlebih dahulu.");
         const slots = await readSlots(user);
@@ -292,6 +312,9 @@ async function importJSON(event) {
     const file = event.target.files[0];
     if (!file) return;
     try {
+        if (!secureConnection()) {
+            throw new Error("Impor akun hanya tersedia melalui HTTPS.");
+        }
         const user = await authReady;
         if (!user) throw new Error("Silakan login terlebih dahulu.");
         const backup = JSON.parse(await file.text());
@@ -316,11 +339,16 @@ async function importJSON(event) {
     }
 }
 
-authReady.then(user => {
-    if (user) {
-        tampilkanSlot(user).catch(error => message(displayError(error)));
-    }
-});
+if (!secureConnection()) {
+    $("auth").classList.add("hidden");
+    message("Login dinonaktifkan melalui HTTP. Aktifkan HTTPS untuk domain situs terlebih dahulu.");
+} else {
+    authReady.then(user => {
+        if (user) {
+            tampilkanSlot(user).catch(error => message(displayError(error)));
+        }
+    });
+}
 </script>
 </body>
 </html>

@@ -207,6 +207,11 @@ function tanggalKemarin() {
 // =====================================
 
 function kunciSlotAktif() {
+    if (!window.isSecureContext && location.hostname !== "localhost") {
+        window.location.replace("login.html");
+        throw new Error("Koneksi HTTPS diperlukan untuk membuka game.");
+    }
+
     let sesi;
     try {
         sesi = JSON.parse(localStorage.getItem("gameKlikTompelSession") || "null");

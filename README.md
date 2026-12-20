@@ -13,6 +13,8 @@ Before publishing:
    They restrict each account to its own `/users/{uid}` data.
 3. Keep the Firebase web configuration in `firebase-config.js`. Web API keys are
    public identifiers; database access must be protected by the published rules.
+4. Enable HTTPS for the GitHub Pages custom domain. The login and game are
+   intentionally blocked on non-secure HTTP pages.
 
 Existing browser-only accounts can migrate by logging in with the old username
 and PIN. PINs shorter than six digits require entering a new 6–12 digit PIN
