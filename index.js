@@ -3,7 +3,7 @@
 // =====================================
 
 let saldo = 100000;
-let harga = 10000;
+let harga = 50000;
 let diamond = 100;
 let jumlahKlik = 0;
 let poinSpin = 0;
@@ -285,7 +285,7 @@ function loadData() {
 
         saldo = Number.isFinite(simpan.saldo)
             ? Math.min(Math.max(simpan.saldo, 0), saldoMaksimum)
-            : 1500000;
+            : 100000;
         diamond = Number.isFinite(simpan.diamond) ? simpan.diamond : 100;
         jumlahKlik = Number.isFinite(simpan.jumlahKlik) ? simpan.jumlahKlik : 0;
         poinSpin = Number.isFinite(simpan.poinSpin) ? simpan.poinSpin : 0;
@@ -526,9 +526,9 @@ function interaksi() {
 }
 
 function transaksi() {
-    if (saldo >= 1000000) harga = 100000;
-    else if (saldo >= 100000) harga = 10000;
-    else if (saldo >= 10000) harga = 1000;
+    if (saldo >= 1000000) harga = 500000;
+    else if (saldo >= 100000) harga = 50000;
+    else if (saldo >= 10000) harga = 5000;
     else harga = saldo;
 }
 
@@ -927,7 +927,7 @@ function resetGame() {
     }
 
     saldo = 100000;
-    harga = 10000;
+    harga = 50000;
     diamond = 100;
     jumlahKlik = 0;
     poinSpin = 0;
