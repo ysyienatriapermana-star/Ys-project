@@ -526,9 +526,9 @@ function interaksi() {
 }
 
 function transaksi() {
-    if (saldo >= 1000000) harga = 100000;
-    else if (saldo >= 100000) harga = 10000;
-    else if (saldo >= 10000) harga = 1000;
+    if (saldo >= 1000000) harga = 500000;
+    else if (saldo >= 100000) harga = 50000;
+    else if (saldo >= 10000) harga = 5000;
     else harga = saldo;
 }
 
