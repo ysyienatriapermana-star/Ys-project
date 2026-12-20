@@ -10,6 +10,8 @@ h1{text-align:center;margin:0 0 7px;color:#633b83}p.sub{text-align:center;color:
 label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font-size:16px}
 button,.link-button{border:0;border-radius:10px;padding:12px 15px;font-weight:bold;cursor:pointer;background:#7846a0;color:white;text-decoration:none;text-align:center}
 .actions{display:flex;gap:9px;margin-top:15px}.actions button,.actions a{flex:1}.secondary{background:#eee;color:#493957}.hidden{display:none!important}
+.google-button{width:100%;margin-top:12px;background:#fff;color:#333;border:1px solid #d5d5d5}
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0 2px;color:#888;font-size:12px}.divider:before,.divider:after{content:"";height:1px;flex:1;background:#e5e5e5}
 #msg{min-height:20px;color:#b33;font-size:13px;margin-top:10px}.slots{display:grid;gap:10px;margin:15px 0}.slot{display:flex;align-items:center;justify-content:space-between;border:1px solid #e5dced;border-radius:12px;padding:12px;background:#faf7fc}.slot small{display:block;color:#888;margin-top:4px}.slot button{padding:9px 12px}.note{font-size:11px;color:#777;line-height:1.5;margin-top:18px}
 </style>
 </head>
@@ -24,6 +26,8 @@ button,.link-button{border:0;border-radius:10px;padding:12px 15px;font-weight:bo
 <input id="newPin" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" placeholder="Masukkan PIN baru">
 </div>
 <div class="actions"><button onclick="login()">Login</button><button class="secondary" onclick="daftar()">Daftar</button></div>
+<div class="divider">atau</div>
+<button class="google-button" onclick="loginGoogle()">Lanjutkan dengan Google</button>
 </section>
 <section id="slotArea" class="hidden">
 <p id="welcome"></p><b>Pilih slot data</b><div id="slots" class="slots"></div>
@@ -45,6 +49,7 @@ const $ = id => document.getElementById(id);
 const auth = window.firebaseAuth;
 const database = window.firebaseDatabase;
 const authReady = window.firebaseAuthReady;
+let activeUsername = "";
 
 function message(text) {
     $("msg").textContent = text;
@@ -118,19 +123,32 @@ async function saveNewUser(user, username, slots) {
 }
 
 async function readSlots(user) {
-    const ref = database.ref(`users/${user.uid}/slots`);
-    const snapshot = await ref.once("value");
-    const data = snapshot.val() || {};
+    const userRef = database.ref(`users/${user.uid}`);
+    const snapshot = await userRef.once("value");
+    const profile = snapshot.val() || {};
+    const usernameIsValid =
+        typeof profile.username === "string" &&
+        /^[a-z0-9_-]{3,24}$/.test(profile.username);
+    const username = usernameIsValid
+        ? profile.username
+        : `google_${user.uid.slice(0, 12).toLowerCase()}`;
+    if (!usernameIsValid) {
+        await userRef.child("username").set(username);
+    }
+
+    const slotsRef = userRef.child("slots");
+    const slotsSnapshot = await slotsRef.once("value");
+    const data = slotsSnapshot.val() || {};
     const slots = [];
     for (let i = 1; i <= 3; i++) {
         const key = `slot${i}`;
         if (!data[key]) {
             data[key] = defaultSlot();
-            await ref.child(key).set(data[key]);
+            await slotsRef.child(key).set(data[key]);
         }
         slots.push(data[key]);
     }
-    return slots;
+    return { username, slots };
 }
 
 function displayError(error) {
@@ -152,13 +170,15 @@ async function tampilkanSlot(user) {
         return;
     }
 
-    const slots = await readSlots(user);
+    const account = await readSlots(user);
+    activeUsername = account.username;
     $("auth").classList.add("hidden");
     $("slotArea").classList.remove("hidden");
-    $("welcome").textContent = `Login sebagai: ${user.displayName || "Pemain"}`;
+    const identity = user.displayName || account.username;
+    $("welcome").textContent = `Login sebagai: ${identity}`;
     $("slots").replaceChildren();
 
-    slots.forEach((data, index) => {
+    account.slots.forEach((data, index) => {
         const slot = index + 1;
         const item = document.createElement("div");
         item.className = "slot";
@@ -181,7 +201,7 @@ async function tampilkanSlot(user) {
 async function mulaiPermainan(user, slot, data) {
     if (!secureConnection()) return;
 
-    const username = (user.displayName || "").toLowerCase();
+    const username = activeUsername;
     localStorage.setItem(
         `gameKlikTompel:${username}:slot${slot}`,
         JSON.stringify(data)
@@ -272,6 +292,29 @@ async function login() {
     }
 }
 
+async function loginGoogle() {
+    try {
+        if (!secureConnection()) {
+            throw new Error("Login hanya tersedia melalui HTTPS. Aktifkan HTTPS untuk domain situs terlebih dahulu.");
+        }
+
+        await authReady;
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        const result = await auth.signInWithPopup(provider);
+        await tampilkanSlot(result.user);
+        message("Login Google berhasil.");
+    } catch (error) {
+        const errors = {
+            "auth/popup-closed-by-user": "Jendela login Google ditutup sebelum selesai.",
+            "auth/popup-blocked": "Popup login diblokir browser. Izinkan popup lalu coba lagi.",
+            "auth/unauthorized-domain": "Domain situs belum diizinkan di Firebase Authentication.",
+            "auth/account-exists-with-different-credential": "Email ini sudah terhubung ke metode login lain."
+        };
+        message(errors[error.code] || displayError(error));
+    }
+}
+
 async function logout() {
     await auth.signOut();
     localStorage.removeItem(SESSION_KEY);
@@ -287,11 +330,11 @@ async function exportJSON() {
         }
         const user = await authReady;
         if (!user) throw new Error("Silakan login terlebih dahulu.");
-        const slots = await readSlots(user);
+        const { username, slots } = await readSlots(user);
         const backup = {
             format: "GameKlikTompelBackup",
             version: 1,
-            username: user.displayName,
+            username,
             slots
         };
         const link = document.createElement("a");
@@ -300,7 +343,7 @@ async function exportJSON() {
             { type: "application/json" }
         ));
         link.href = url;
-        link.download = `backup-${user.displayName}.json`;
+        link.download = `backup-${username}.json`;
         link.click();
         URL.revokeObjectURL(url);
     } catch (error) {

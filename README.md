@@ -8,7 +8,8 @@ their username and PIN. PINs must contain 6–12 digits.
 
 Before publishing:
 
-1. In Firebase Console, enable **Authentication → Sign-in method → Email/Password**.
+1. In Firebase Console, enable **Authentication → Sign-in method → Email/Password**
+   and **Google**. Add the deployed site domain under **Authentication → Settings → Authorized domains**.
 2. In **Realtime Database → Rules**, publish the rules from `database.rules.json`.
    They restrict each account to its own `/users/{uid}` data.
 3. Keep the Firebase web configuration in `firebase-config.js`. Web API keys are
