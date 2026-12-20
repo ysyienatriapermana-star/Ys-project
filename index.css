@@ -656,6 +656,25 @@ body {
     line-height: 1.4;
 }
 
+.peluang-spin {
+    max-width: 420px;
+    margin: 0 auto 12px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.input-topup {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+}
+
 .btn-opsi-topup {
     display: block;
     width: 100%;

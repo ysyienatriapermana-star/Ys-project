@@ -11,18 +11,21 @@ let karakterTerpilih = "";
 let tutorialSelesai = false;
 
 const biayaSpin = 100;
+const saldoMaksimum = 10000000;
+const topUpMinimum = 10000;
+const topUpMaksimum = 10000000;
 const LINK_YOUTUBE = "https://asiaso.org/4/a693dc87f2e99abb5a54850a99364eb0";
 
 let sedangSpin = false;
 let totalRotasiRoda = 0;
 
 const hadiahRoda = [
-    { label: "5 DM", jenis: "dm", nilai: 5 },
-    { label: "10 DM", jenis: "dm", nilai: 10 },
-    { label: "15 DM", jenis: "dm", nilai: 15 },
-    { label: "500 DM", jenis: "dm", nilai: 500 },
-    { label: "30 DM", jenis: "dm", nilai: 30 },
-    { label: "100 DM", jenis: "dm", nilai: 100 }
+    { label: "5 DM", jenis: "dm", nilai: 5, peluang: 24.725 },
+    { label: "10 DM", jenis: "dm", nilai: 10, peluang: 24.725 },
+    { label: "15 DM", jenis: "dm", nilai: 15, peluang: 24.725 },
+    { label: "500 DM", jenis: "dm", nilai: 500, peluang: 0.1 },
+    { label: "30 DM", jenis: "dm", nilai: 30, peluang: 24.725 },
+    { label: "100 DM", jenis: "dm", nilai: 100, peluang: 1 }
 ];
 
 // Koordinat tombol klik memakai persentase dari ukuran foto asli.
@@ -266,7 +269,9 @@ function loadData() {
     try {
         const simpan = JSON.parse(data);
 
-        saldo = Number.isFinite(simpan.saldo) ? simpan.saldo : 1500000;
+        saldo = Number.isFinite(simpan.saldo)
+            ? Math.min(Math.max(simpan.saldo, 0), saldoMaksimum)
+            : 1500000;
         diamond = Number.isFinite(simpan.diamond) ? simpan.diamond : 100;
         jumlahKlik = Number.isFinite(simpan.jumlahKlik) ? simpan.jumlahKlik : 0;
         poinSpin = Number.isFinite(simpan.poinSpin) ? simpan.poinSpin : 0;
@@ -429,10 +434,16 @@ function putarSpin() {
     const tombol = document.getElementById("tombol-spin");
     if (tombol) tombol.disabled = true;
 
-    const index = Math.floor(Math.random() * hadiahRoda.length);
-    const hadiah = hadiahRoda[index];
+    const undian = Math.random() * 100;
+    let batasPeluang = 0;
+    const index = hadiahRoda.findIndex(hadiah => {
+        batasPeluang += hadiah.peluang;
+        return undian < batasPeluang;
+    });
+    const hadiah = hadiahRoda[index === -1 ? hadiahRoda.length - 1 : index];
 
-    const sudutSegmen = index * 60 + 30;
+    const indexRoda = hadiahRoda.indexOf(hadiah);
+    const sudutSegmen = indexRoda * 60 + 30;
     const target = (360 - sudutSegmen) % 360;
 
     const putaranEkstra = 5 * 360;
@@ -830,17 +841,24 @@ function tampilkanCheckIn() {
 // =====================================
 
 function topUp(nominal) {
-    const biayaDM = nominal / 1000;
-
     if (
         !Number.isFinite(nominal) ||
-        nominal <= 0 ||
+        nominal < topUpMinimum ||
+        nominal > topUpMaksimum ||
         nominal % 1000 !== 0
     ) {
-        peringatan("Nominal top up tidak valid!");
+        peringatan("Top up minimal RP 10.000 dan maksimal RP 10.000.000, dengan kelipatan RP 1.000.");
         return;
     }
 
+    if (saldo + nominal > saldoMaksimum) {
+        peringatan(
+            `Saldo maksimal RP ${saldoMaksimum.toLocaleString("id-ID")}. Top up ini melebihi sisa kapasitas saldo.`
+        );
+        return;
+    }
+
+    const biayaDM = nominal / 1000;
     if (diamond < biayaDM) {
         peringatan(
             `Diamond tidak cukup! Butuh ${biayaDM} DM.`

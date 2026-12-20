@@ -208,6 +208,9 @@
                     Kumpulkan <b>100 Poin</b>
                     (1 klik = 1 poin) untuk memutar roda hadiah!
                 </p>
+                <p class="peluang-spin">
+                    Peluang hadiah: 500 DM 0,1% · 100 DM 1% · hadiah lainnya masing-masing 24,725%.
+                </p>
 
                 <!-- INFO POIN DAN PROGRESS -->
                 <div class="spin-poin-panel">
@@ -377,23 +380,21 @@
             </h3>
 
             <p>Tukar Diamond (DM) menjadi Saldo RP:</p>
-
+            <p class="teks">Masukkan RP 10.000–10.000.000. Maksimal saldo RP 10.000.000. (1 DM = RP 1.000)</p>
+            <input
+                id="nominal-topup"
+                class="input-topup"
+                type="number"
+                min="10000"
+                max="10000000"
+                step="1000"
+                inputmode="numeric"
+                placeholder="Minimal 10.000 RP"
+                aria-label="Nominal top up dalam rupiah">
             <button
                 class="btn-opsi-topup"
-                onclick="topUp(10000)">
-                10.000 RP (10 DM)
-            </button>
-
-            <button
-                class="btn-opsi-topup"
-                onclick="topUp(50000)">
-                50.000 RP (50 DM)
-            </button>
-
-            <button
-                class="btn-opsi-topup"
-                onclick="topUp(100000)">
-                100.000 RP (100 DM)
+                onclick="topUp(Number(document.getElementById('nominal-topup').value))">
+                Top Up
             </button>
 
             <button class="btn-modal-tutup" onclick="tutup()">
