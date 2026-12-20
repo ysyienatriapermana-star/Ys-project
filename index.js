@@ -218,6 +218,8 @@ function kunciSlotAktif() {
         !sesi ||
         typeof sesi.username !== "string" ||
         !/^[a-z0-9_-]{3,24}$/.test(sesi.username) ||
+        typeof sesi.uid !== "string" ||
+        !/^[A-Za-z0-9_-]{20,128}$/.test(sesi.uid) ||
         !Number.isInteger(sesi.slot) ||
         sesi.slot < 0 || sesi.slot > 2
     ) {
@@ -250,6 +252,13 @@ function simpanData() {
     };
 
     localStorage.setItem(key, JSON.stringify(data));
+
+    if (typeof window.saveGameCloud === "function") {
+        window.saveGameCloud(data).catch(error => {
+            console.error("Gagal menyimpan data ke Firebase:", error);
+            peringatan("Data gagal disimpan ke database. Periksa koneksi dan aturan Firebase, lalu coba lagi.");
+        });
+    }
 }
 
 function loadData() {
@@ -967,5 +976,12 @@ if (loadData()) {
     tampilkanCheckIn();
     mulaiCountdown();
 
-    bukaPilihKarakter();
+    if (daftarKarakter[karakterTerpilih]) {
+        terapkanKarakter();
+        document.getElementById("layar-pilih-karakter").style.display = "none";
+        document.getElementById("wadah-game").style.display = "block";
+        bukaHalaman("main");
+    } else {
+        bukaPilihKarakter();
+    }
 }

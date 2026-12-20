@@ -1,0 +1,461 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Klik Tompel</title>
+    <!-- Login dan pemilihan slot dilakukan melalui login.html sebelum game dibuka. -->
+
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <!-- File CSS -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="tonton" aria-label="Iklan">
+        <script>
+  atOptions = {
+    'key' : '6bc0e334c200c8f551d4e69f086b9ec7',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://brijmohan.org/22/6bc0e334c200c8f551d4e69f086b9ec7"></script>
+    </div>   <!-- LAYAR PILIH KARAKTER -->
+    <section id="layar-pilih-karakter" class="layar-awal">
+        <div class="pilih-container">
+            <div class="judul-pilih">
+                <span class="material-icons icon-judul">favorite</span>
+                <h1>Pilih Karakter</h1>
+                <p>Pilih karakter favoritmu untuk mulai bermain.</p>
+            </div>
+            <div class="grid-karakter">
+                <button type="button" class="kartu-karakter" onclick="pilihKarakter('Aisyah')">
+                    <img src="Aisyah.png" alt="Karakter Aisyah">
+                    <span class="nama-karakter">Aisyah</span>
+                    <span class="badge-pilih"><span class="material-icons">play_arrow</span>Pilih &amp; Main</span>
+                </button>
+                <button type="button" class="kartu-karakter" onclick="pilihKarakter('Aulia')">
+                    <img src="Aulia.png" alt="Karakter Aulia">
+                    <span class="nama-karakter">Aulia</span>
+                    <span class="badge-pilih"><span class="material-icons">play_arrow</span>Pilih &amp; Main</span>
+                </button>
+                <button type="button" class="kartu-karakter" onclick="pilihKarakter('Zahra')">
+                    <img src="Zahra.png" alt="Karakter Zahra">
+                    <span class="nama-karakter">Zahra</span>
+                    <span class="badge-pilih"><span class="material-icons">play_arrow</span>Pilih &amp; Main</span>
+                </button>
+                <button type="button" class="kartu-karakter" onclick="pilihKarakter('Khodijah')">
+                    <img src="Khodijah.png" alt="Karakter Khodijah">
+                    <span class="nama-karakter">Khodijah</span>
+                    <span class="badge-pilih"><span class="material-icons">play_arrow</span>Pilih &amp; Main</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- AREA UTAMA GAME -->
+    <div id="wadah-game" style="display: none;">
+
+        <!-- HEADER SALDO, DIAMOND, DAN POIN -->
+        <header class="top-bar">
+
+            <div class="stat-grup">
+
+                <div class="stat-box">
+                    <span class="material-icons icon-uang">payments</span>
+                    <span id="uang">RP : 1.500.000</span>
+                </div>
+
+                <div class="stat-box">
+                    <span class="material-icons icon-dm">diamond</span>
+                    <span id="dm">DM : 100</span>
+                </div>
+
+                <div class="stat-box">
+                    <span class="material-icons icon-poin">stars</span>
+                    <span id="poin-header">Poin : 0</span>
+                </div>
+
+            </div>
+
+            <div class="grup-tombol-header">
+
+                <button class="btn-topup" onclick="window.location.href='index.html'">
+                    <span class="material-icons">home</span>
+                    Beranda
+                </button>
+
+                <button class="btn-topup" onclick="modal()">
+                    <span class="material-icons">add_circle</span>
+                    Top Up
+                </button>
+
+                <button
+                    class="btn-reset"
+                    onclick="bukaModalReset()"
+                    title="Reset Data Game">
+                    <span class="material-icons">restart_alt</span>
+                </button>
+
+            </div>
+        </header>
+
+
+        <!-- NAVIGASI TAB -->
+        <nav class="nav-tabs">
+
+            <button
+                id="tab-main"
+                class="tab-btn active"
+                onclick="bukaHalaman('main')">
+                <span class="material-icons">sports_esports</span>
+                Main
+            </button>
+
+            <button
+                id="tab-spin"
+                class="tab-btn"
+                onclick="bukaHalaman('spin')">
+                <span class="material-icons">casino</span>
+                Spin
+            </button>
+
+            <button
+                id="tab-reward"
+                class="tab-btn"
+                onclick="bukaHalaman('reward')">
+                <span class="material-icons">redeem</span>
+                Reward
+            </button>
+
+        </nav>
+
+
+        <!-- HALAMAN 1: MAIN GAME -->
+        <main id="halaman-main" class="halaman">
+
+            <div class="card-center">
+
+                <div class="header-main-karakter">
+                    <h2 id="judul-karakter">Aisyah</h2>
+
+                    <button class="btn-ganti" onclick="bukaPilihKarakter()">
+                        <span class="material-icons">switch_account</span>
+                        Ganti
+                    </button>
+                </div>
+
+                <p class="petunjuk-klik">
+                    <span class="material-icons" style="font-size: 16px;">
+                        touch_app
+                    </span>
+                    Sentuh / klik tepat pada tompel di pipinya!
+                    (+1 Poin/klik)
+                </p>
+
+                <!-- FOTO KARAKTER DAN AREA KLIK -->
+                <div class="stage-karakter">
+
+                    <img
+                        id="foto-karakter-aktif"
+                        src="Aisyah.png"
+                        alt="Karakter">
+
+                    <button
+                        id="area-tompel"
+                        class="titik-tompel"
+                        onclick="interaksi()"
+                        title="Klik Tompel!">
+                    </button>
+
+                </div>
+
+                <div class="info-klik-box">
+                    <span>
+                        Klik Hari Ini:
+                        <b id="tampil-klik">0</b>×
+                    </span>
+
+                    <span>•</span>
+
+                    <span>
+                        Poin Spin:
+                        <b id="tampil-poin-main">0</b> / 10
+                    </span>
+                </div>
+
+            </div>
+        </main>
+
+
+        <!-- HALAMAN 2: LUCKY SPIN -->
+        <section
+            id="halaman-spin"
+            class="halaman"
+            style="display: none;">
+
+            <div class="card-center">
+
+                <div class="card-header" style="justify-content: center;">
+                    <span class="material-icons" style="color: #f59e0b;">
+                        casino
+                    </span>
+                    <h3>Lucky Spin Tompel</h3>
+                </div>
+
+                <p class="petunjuk-klik">
+                    Kumpulkan <b>100 Poin</b>
+                    (1 klik = 1 poin) untuk memutar roda hadiah!
+                </p>
+                <p class="peluang-spin">
+                    Peluang hadiah: 500 DM 0,1% · 100 DM 1% · hadiah lainnya masing-masing 24,725%.
+                </p>
+
+                <!-- INFO POIN DAN PROGRESS -->
+                <div class="spin-poin-panel">
+
+                    <div class="spin-poin-teks">
+                        <span>
+                            Poin Kamu:
+                            <b id="tampil-poin-spin">0</b> Poin
+                        </span>
+
+                        <span
+                            id="status-siap-spin"
+                            class="badge-poin-kurang">
+                            Kurang 10 Poin
+                        </span>
+                    </div>
+
+                    <div class="progress">
+                        <div
+                            id="bar-poin-spin"
+                            class="progress-fill"
+                            style="width: 0%; background: #f59e0b;">
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- RODA SPIN -->
+                <div class="wadah-roda">
+
+                    <div class="jarum-spin">▼</div>
+
+                    <div id="roda-spin" class="roda-spin">
+
+                        <div class="label-roda l-1">
+                            <span class="ikon-dm">DM</span> +5
+                        </div>
+
+                        <div class="label-roda l-2">
+                            <span class="ikon-dm">DM</span> +10
+                        </div>
+
+                        <div class="label-roda l-3">
+                            <span class="ikon-dm">DM</span> +15
+                        </div>
+
+                        <div class="label-roda l-4 hadiah-legendary">
+                            <span class="ikon-dm">DM</span> +500
+                        </div>
+
+                        <div class="label-roda l-5">
+                            <span class="ikon-dm">DM</span> +30
+                        </div>
+
+                        <div class="label-roda l-6 hadiah-rare">
+                            <span class="ikon-dm">DM</span> +100
+                        </div>
+
+                        <div class="pusat-roda">
+                            <span class="material-icons">stars</span>
+                        </div>
+
+                    </div>
+                </div>
+<button id="tombol-spin" class="btn-spin"
+        onclick="putarSpin()" disabled>
+    <span class="material-icons">casino</span>
+    Putar Spin (100 Poin)
+</button>
+            </div>
+        </section>
+
+
+        <!-- HALAMAN 3: DAILY REWARD -->
+        <section
+            id="halaman-reward"
+            class="halaman"
+            style="display: none;">
+
+            <!-- DAILY CHECK-IN -->
+            <div class="card">
+
+                <div class="card-header">
+                    <span class="material-icons">event_available</span>
+                    <h3>Daily Check-in</h3>
+                </div>
+
+                <p id="status-checkin">Memuat status...</p>
+
+                <button
+                    id="tombol-checkin"
+                    class="btn-primary"
+                    onclick="checkIn()">
+
+                    <span class="material-icons">check_circle</span>
+                    Check-in
+
+                </button>
+
+                <!-- PROGRES CHECK-IN -->
+                <div id="progres-checkin" class="list-checkin"></div>
+
+            </div>
+
+
+            <!-- QUEST HARIAN -->
+            <div class="card">
+
+                <div class="card-header">
+                    <span class="material-icons">emoji_events</span>
+                    <h3>Quest Harian</h3>
+                </div>
+
+                <div class="timer-box">
+                    <span class="material-icons">schedule</span>
+                    <span id="timer-reset">
+                        Reset dalam: 00:00:00
+                    </span>
+                </div>
+
+                <!-- DAFTAR QUEST DIBUAT OLEH JAVASCRIPT -->
+                <div id="daftar-quest"></div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- MODAL PERINGATAN / HADIAH -->
+    <div
+        id="peringatan"
+        class="modal"
+        style="display: none;">
+
+        <div class="modal-content">
+
+            <span
+                class="material-icons icon-notif"
+                style="font-size: 36px; color: #f59e0b;">
+                notifications_active
+            </span>
+
+            <p class="teks"></p>
+
+            <button class="btn-modal-tutup" onclick="hide()">
+                Tutup
+            </button>
+
+        </div>
+    </div>
+
+
+    <!-- MODAL TOP UP -->
+    <div
+        id="modal-topup"
+        class="modal"
+        style="display: none;">
+
+        <div class="modal-content">
+
+            <h3>
+                <span class="material-icons">currency_exchange</span>
+                Top Up Saldo
+            </h3>
+
+            <p>Tukar Diamond (DM) menjadi Saldo RP:</p>
+            <p class="teks">Masukkan RP 10.000–10.000.000. Maksimal saldo RP 10.000.000. (1 DM = RP 1.000)</p>
+            <input
+                id="nominal-topup"
+                class="input-topup"
+                type="number"
+                min="10000"
+                max="10000000"
+                step="1000"
+                inputmode="numeric"
+                placeholder="Minimal 10.000 RP"
+                aria-label="Nominal top up dalam rupiah">
+            <button
+                class="btn-opsi-topup"
+                onclick="topUp(Number(document.getElementById('nominal-topup').value))">
+                Top Up
+            </button>
+
+            <button class="btn-modal-tutup" onclick="tutup()">
+                Batal
+            </button>
+
+        </div>
+    </div>
+
+
+    <!-- MODAL KONFIRMASI RESET -->
+    <div
+        id="modal-reset"
+        class="modal"
+        style="display: none;">
+
+        <div class="modal-content">
+
+            <span
+                class="material-icons"
+                style="font-size: 38px; color: #ef4444;">
+                warning
+            </span>
+
+            <h3>Reset Semua Data?</h3>
+
+            <p class="teks">
+                Saldo, Diamond, Poin Spin, Check-in,
+                dan Tutorial akan dikembalikan ke awal.
+            </p>
+
+            <button
+                class="btn-konfirmasi-reset"
+                onclick="resetGame()">
+
+                <span class="material-icons">delete_forever</span>
+                Ya, Reset Sekarang
+
+            </button>
+
+            <button
+                class="btn-modal-tutup"
+                onclick="tutupModalReset()">
+                Batal
+            </button>
+
+        </div>
+    </div>
+
+
+    <!-- FILE JAVASCRIPT -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="index.js"></script>
+
+</body>
+</html>
