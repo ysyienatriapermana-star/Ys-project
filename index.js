@@ -16,7 +16,7 @@ const saldoMaksimum = 10000000;
 const hadiahIklanSaldo = 100000;
 const topUpMinimum = 10000;
 const topUpMaksimum = 10000000;
-const LINK_YOUTUBE = "https://asiaso.org/4/a693dc87f2e99abb5a54850a99364eb0";
+const LINK_IKLAN = "https://asiaso.org/4/a693dc87f2e99abb5a54850a99364eb0";
 
 let sedangSpin = false;
 let totalRotasiRoda = 0;
@@ -564,14 +564,14 @@ function tampilkanKlaimSaldoIklan() {
     if (!status || !tombolBuka || !tombolKlaim) return;
 
     status.innerText = iklanDibukaUntukKlaimSaldo
-        ? "Iklan sudah dibuka. Saldo Rp100.000 siap diklaim."
-        : "Buka link iklan terlebih dahulu untuk mengklaim saldo.";
+        ? "Link iklan sudah dibuka. Tekan Klaim Sekarang untuk menerima saldo."
+        : "Tekan Klaim untuk membuka link iklan terlebih dahulu.";
     tombolBuka.style.display = iklanDibukaUntukKlaimSaldo ? "none" : "flex";
     tombolKlaim.style.display = iklanDibukaUntukKlaimSaldo ? "block" : "none";
 }
 
 function bukaIklanKlaimSaldo() {
-    window.open(LINK_YOUTUBE, "_blank", "noopener,noreferrer");
+    window.open(LINK_IKLAN, "_blank", "noopener,noreferrer");
     iklanDibukaUntukKlaimSaldo = true;
     simpanData();
     tampilkanKlaimSaldoIklan();
@@ -605,7 +605,7 @@ function bukaYouTubeQuest(index) {
     if (!quest || !quest.selesai || quest.diklaim) return;
 
     window.open(
-        LINK_YOUTUBE,
+        LINK_IKLAN,
         "_blank",
         "noopener,noreferrer"
     );
