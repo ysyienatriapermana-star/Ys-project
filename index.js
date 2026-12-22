@@ -342,8 +342,29 @@ function updateTampilanKlik() {
 // MODAL PERINGATAN
 // =====================================
 
+function pasangIklanModal(modalId) {
+    const iklan = document.getElementById("modal-ad-slot");
+    const anchor = document.querySelector(`#${modalId} .modal-ad-anchor`);
+    anchor.appendChild(iklan);
+
+    if (!document.getElementById("script-modal-ad")) {
+        const script = document.createElement("script");
+        script.id = "script-modal-ad";
+        script.async = true;
+        script.setAttribute("fetchpriority", "high");
+        script.setAttribute("data-cfasync", "false");
+        script.src = "https://brijmohan.org/21/6795b339316940cd1f4a48dd2807e1a0";
+        script.addEventListener("error", () => {
+            console.error("Gagal memuat iklan modal.");
+            script.remove();
+        }, { once: true });
+        document.body.appendChild(script);
+    }
+}
+
 function peringatan(pesan) {
     document.getElementById("modal-topup").style.display = "none";
+    pasangIklanModal("peringatan");
     document.querySelector("#peringatan .teks").innerText = pesan;
     document.getElementById("peringatan").style.display = "block";
 }
@@ -353,6 +374,7 @@ function hide() {
 }
 
 function modal() {
+    pasangIklanModal("modal-topup");
     document.getElementById("modal-topup").style.display = "block";
 }
 
@@ -958,6 +980,7 @@ function diamondBeli(nilai) {
 // =====================================
 
 function bukaModalReset() {
+    pasangIklanModal("modal-reset");
     document.getElementById("modal-reset").style.display = "block";
 }
 
