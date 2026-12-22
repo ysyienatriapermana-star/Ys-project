@@ -9,9 +9,11 @@ let jumlahKlik = 0;
 let poinSpin = 0;
 let karakterTerpilih = "";
 let tutorialSelesai = false;
+let iklanDibukaUntukKlaimSaldo = false;
 
 const biayaSpin = 100;
 const saldoMaksimum = 10000000;
+const hadiahIklanSaldo = 100000;
 const topUpMinimum = 10000;
 const topUpMaksimum = 10000000;
 const LINK_YOUTUBE = "https://asiaso.org/4/a693dc87f2e99abb5a54850a99364eb0";
@@ -250,6 +252,7 @@ function simpanData() {
         poinSpin,
         karakterTerpilih,
         tutorialSelesai,
+        iklanDibukaUntukKlaimSaldo,
         daftarQuest,
         tanggalQuestTerakhir,
         checkInTerakhir,
@@ -292,6 +295,7 @@ function loadData() {
 
         karakterTerpilih = simpan.karakterTerpilih || "";
         tutorialSelesai = simpan.tutorialSelesai === true;
+        iklanDibukaUntukKlaimSaldo = simpan.iklanDibukaUntukKlaimSaldo === true;
 
         checkInTerakhir = simpan.checkInTerakhir || "";
         hariCheckIn = Number.isFinite(simpan.hariCheckIn) ? simpan.hariCheckIn : 0;
@@ -550,6 +554,49 @@ function periksaQuest() {
 
     tampilkanQuest();
     simpanData();
+}
+
+function tampilkanKlaimSaldoIklan() {
+    const status = document.getElementById("status-iklan-saldo");
+    const tombolBuka = document.getElementById("tombol-buka-iklan-saldo");
+    const tombolKlaim = document.getElementById("tombol-klaim-saldo");
+
+    if (!status || !tombolBuka || !tombolKlaim) return;
+
+    status.innerText = iklanDibukaUntukKlaimSaldo
+        ? "Iklan sudah dibuka. Saldo Rp100.000 siap diklaim."
+        : "Buka link iklan terlebih dahulu untuk mengklaim saldo.";
+    tombolBuka.style.display = iklanDibukaUntukKlaimSaldo ? "none" : "flex";
+    tombolKlaim.style.display = iklanDibukaUntukKlaimSaldo ? "block" : "none";
+}
+
+function bukaIklanKlaimSaldo() {
+    window.open(LINK_YOUTUBE, "_blank", "noopener,noreferrer");
+    iklanDibukaUntukKlaimSaldo = true;
+    simpanData();
+    tampilkanKlaimSaldoIklan();
+}
+
+function klaimSaldoIklan() {
+    if (!iklanDibukaUntukKlaimSaldo) {
+        peringatan("Buka link iklan terlebih dahulu sebelum mengklaim saldo.");
+        return;
+    }
+
+    if (saldo + hadiahIklanSaldo > saldoMaksimum) {
+        peringatan(
+            `Saldo maksimal RP ${saldoMaksimum.toLocaleString("id-ID")}. Kurangi saldo terlebih dahulu sebelum mengklaim hadiah.`
+        );
+        return;
+    }
+
+    saldo += hadiahIklanSaldo;
+    iklanDibukaUntukKlaimSaldo = false;
+
+    duit();
+    simpanData();
+    tampilkanKlaimSaldoIklan();
+    peringatan("Berhasil klaim saldo Rp100.000!");
 }
 
 function bukaYouTubeQuest(index) {
@@ -946,6 +993,7 @@ function resetGame() {
         quest.diklaim = false;
         quest.youtubeDibuka = false;
     });
+    iklanDibukaUntukKlaimSaldo = false;
 
     duit();
     dM();
@@ -954,6 +1002,7 @@ function resetGame() {
     updateTampilanTutorial();
 
     tampilkanQuest();
+    tampilkanKlaimSaldoIklan();
     tampilkanCheckIn();
     simpanData();
 
@@ -978,6 +1027,7 @@ if (loadData()) {
     updateTampilanTutorial();
 
     tampilkanQuest();
+    tampilkanKlaimSaldoIklan();
     tampilkanCheckIn();
     mulaiCountdown();
 
